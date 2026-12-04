@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Microsoft Store package. The identity is the one Partner Center assigned to DoViFixer (Product management >
      Product identity); the Store signs the package. tools/package-store.ps1 sets the version and packs the self-contained
-     app, the File Explorer commands' DLL and the logos.
-     Writes to AppData and HKCU are not virtualized, so settings, logs and tools stay in %LOCALAPPDATA%\DoViFixer as with
-     setup, File Explorer opens the same folders the app shows, and the console can share them. -->
+     app, the File Explorer commands' DLL and the logos. -->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
          xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
          xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
-         xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
-         IgnorableNamespaces="uap rescap com desktop4 desktop5 desktop6">
+         IgnorableNamespaces="uap rescap com desktop4 desktop5">
   <Identity Name="GabiBolotin.DoViFixer"
             Publisher="CN=9A2E7198-3280-4166-9548-BE9E8D87B670"
             Version="0.0.0.0"
@@ -20,8 +17,6 @@
     <DisplayName>DoViFixer</DisplayName>
     <PublisherDisplayName>Gabi Bolotin</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
-    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
   </Properties>
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
@@ -31,7 +26,6 @@
   </Resources>
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
-    <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
   <Applications>
     <Application Id="DoViFixer"
