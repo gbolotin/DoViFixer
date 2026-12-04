@@ -103,7 +103,7 @@ internal sealed class MediaVerifier(MediaProbe probe, VideoProcessor processor, 
         await processor.ExtractVideoAsync(target, outputVideo, cancellationToken);
         await VerifyRpuAsync(source, target, outputVideo, expectedProfile, outputFrames, workspace, failures, cancellationToken);
         // Delete the source stream before the output's base layer is cleaned, so verification never holds
-        // more than two video streams at once (see ConversionPolicy.RequiredScratchBytes).
+        // more than two video streams at once (see ConversionPolicy.ConversionScratchBytes).
         File.Delete(sourceVideo);
         ReportCheckpoint();
         if (beforeBaseHash != await HashBaseLayerAsync(outputVideo, workspace, cancellationToken))

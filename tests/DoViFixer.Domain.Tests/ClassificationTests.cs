@@ -102,6 +102,16 @@ public sealed class ClassificationTests
     }
 
     [TestMethod]
+    public void ConversionScratchSpaceIsBoundedByTwoSourceCopies()
+    {
+        // A 58 GB source fits in 120 GB of free scratch space.
+        const long source = 58_208_232_883;
+        Assert.AreEqual(source * 2 + (2L << 30), ConversionPolicy.ConversionScratchBytes(source));
+        Assert.IsLessThan(120_880_934_912L, ConversionPolicy.ConversionScratchBytes(source));
+        Assert.ThrowsExactly<OverflowException>(() => ConversionPolicy.ConversionScratchBytes(long.MaxValue));
+    }
+
+    [TestMethod]
     public void PartialSampleCoverageIsUnknownEvenForMel()
     {
         var analysis = MediaClassifier.Classify(Media(), new(AnalysisMethod.SampledRpu, EnhancementLayer.Mel, 24, null, 9, 10));

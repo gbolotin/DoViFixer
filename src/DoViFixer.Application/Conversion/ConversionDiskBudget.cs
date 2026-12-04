@@ -19,7 +19,7 @@ public sealed class ConversionDiskBudget(IFileOperations files, ISettingsStore? 
         string output = Path.GetFullPath(string.IsNullOrWhiteSpace(request.OutputDirectory) ? Path.GetDirectoryName(request.Path)! : request.OutputDirectory);
         string temporaryRoot = Path.GetPathRoot(temporary)!;
         var needs = new Dictionary<string, (string Directory, long Bytes)>(StringComparer.OrdinalIgnoreCase);
-        Add(temporary, ConversionPolicy.RequiredScratchBytes(sourceLength));
+        Add(temporary, ConversionPolicy.ConversionScratchBytes(sourceLength));
         Add(output, ConversionSpaceMargin.OutputBytes(sourceLength, marginPercent));
 
         void Add(string directory, long bytes)
