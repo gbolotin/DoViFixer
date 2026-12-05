@@ -52,7 +52,7 @@ public sealed class VisualTests
         using var runtime = new TestRuntime();
         runtime.MissingTools.Add(DoViFixer.Application.Dependencies.NativeTool.FFmpeg);
         byte[] preview = Environment.GetEnvironmentVariable("DOVIFIXER_TEST_PREVIEW_OUTPUT") is { } previewPath
-            ? File.ReadAllBytes(previewPath) : MediaPreviewTests.CreateImage();
+            ? File.ReadAllBytes(previewPath) : SampleFrame.CreateLandscape();
         runtime.Preview = (_, _) => Task.FromResult(preview);
         var window = runtime.Container.GetRequiredService<Shell>();
         var shell = (ShellViewModel)window.DataContext;
