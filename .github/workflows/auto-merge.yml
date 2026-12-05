@@ -1,0 +1,33 @@
+name: Auto-merge
+
+# Turns on auto-merge (merge commit) for every pull request from this repository. The "Auto-merge waits for CI" ruleset
+# requires the CI build check on main, so GitHub merges only after CI passes.
+#
+# The merge must not be made with GITHUB_TOKEN: GitHub starts no workflows for a push made with it, so CI would not
+# release the merged commit. AUTO_MERGE_TOKEN is a fine-grained personal access token for this repository only, with
+# Contents and Pull requests set to Read and write. Without it this workflow fails and changes nothing.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  enable:
+    # Forks and Dependabot get no repository secrets, and a draft is not ready to merge.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && !github.event.pull_request.draft
+      && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Turn on auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The AUTO_MERGE_TOKEN secret is missing, so auto-merge was not turned on. Add it (see .github/workflows/auto-merge.yml) or run: gh pr merge $PR --auto --merge"
+            exit 1
+          fi
+          gh pr merge "$PR" --auto --merge
