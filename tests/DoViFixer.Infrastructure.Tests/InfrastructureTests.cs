@@ -180,9 +180,17 @@ public sealed class InfrastructureTests
     [TestCleanup]
     public void Cleanup()
     {
-        if (Directory.Exists(directory))
+        // A file a tool process just closed can stay locked for a moment, for example while antivirus scans it.
+        for (int attempt = 1; Directory.Exists(directory); attempt++)
         {
-            Directory.Delete(directory, true);
+            try
+            {
+                Directory.Delete(directory, true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < 20)
+            {
+                Thread.Sleep(250);
+            }
         }
     }
 
