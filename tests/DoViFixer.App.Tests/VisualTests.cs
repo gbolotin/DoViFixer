@@ -165,6 +165,11 @@ public sealed class VisualTests
                 $"The update button {updateBounds} sits beside the page status {statusBounds}.");
             Assert.AreEqual("Update to 99.0.0", AutomationProperties.GetName(updateButton));
             SaveRender(shellContent, "status-bar-update");
+            // The later renders are the documentation and Store screenshots; they must not offer a made-up update.
+            runtime.LatestRelease = _ => Task.FromResult<DoViFixer.Application.Updates.ReleaseInfo?>(null);
+            await shell.Updates.CheckCommand.InvokeAsync();
+            await LayoutAsync(window);
+            Assert.IsFalse(updateButton.IsVisible, "A check that finds no release removes the update button.");
             Assert.AreSame(media.Files[1], media.Focused);
             Assert.IsFalse(media.Files[0].IsSelected);
             Assert.AreSame(list, Descendants<ListView>(mediaView).Single());
