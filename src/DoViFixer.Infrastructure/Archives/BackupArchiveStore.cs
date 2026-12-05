@@ -23,6 +23,8 @@ internal sealed class BackupArchiveStore : IBackupArchiveStore
             }, cancellationToken);
         }
 
+        // The archive now holds the enhancement layer; freeing it keeps conversion within ConversionPolicy.ConversionScratchBytes.
+        File.Delete(workspace.File("el.hevc"));
         var verified = await ReadCoreAsync(stagedArchive, null, false, cancellationToken);
         if (verified != manifest)
         {

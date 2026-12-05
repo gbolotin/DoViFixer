@@ -108,7 +108,7 @@ public sealed class ConversionPlanner(IFileDiscovery discovery, IFileOperations 
                     throw new IOException("Multiple inputs resolve to the same output. Use separate output directories.");
                 }
 
-                long scratch = ConversionPolicy.RequiredScratchBytes(analysis.Media.Source.Length);
+                long scratch = ConversionPolicy.ConversionScratchBytes(analysis.Media.Source.Length);
                 plans.Add(new(Guid.NewGuid(), analysis, request.Target, output, archive, request.TemporaryDirectory ?? snapshot.TemporaryDirectory, scratch, decision.Reason, request.Safe, request.DeleteBackup));
                 if (logger.IsEnabled(LogLevel.Information))
                 {
@@ -191,7 +191,7 @@ public sealed class ConversionService(DependencyService dependencies, IFileOpera
             return new CandidatePreparationResult.Failed(ex.Message);
         }
 
-        long scratchBytes = ConversionPolicy.RequiredScratchBytes(source.Length);
+        long scratchBytes = ConversionPolicy.ConversionScratchBytes(source.Length);
         string tempDir = Path.GetFullPath(string.IsNullOrWhiteSpace(request.TemporaryDirectory) ? Path.GetTempPath() : request.TemporaryDirectory);
         try
         {

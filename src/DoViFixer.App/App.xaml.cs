@@ -66,7 +66,12 @@ public partial class App : System.Windows.Application
         }
 
         var registrations = new ServiceCollection();
-        AppComposition.Register(registrations, new ConfigurationBuilder().AddEnvironmentVariables().Build());
+        var configuration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
+        if (AppPackage.IsStoreApp && configuration["DoViFixer:DataDirectory"] is null)
+        {
+            configuration["DoViFixer:DataDirectory"] = global::Windows.Storage.ApplicationData.Current.LocalFolder.Path;
+        }
+        AppComposition.Register(registrations, configuration);
         services = registrations.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
         // The Store package gives the app its identity, which WpfFoundation.Notifications does not use yet; it shows none.
         if (!AppPackage.IsStoreApp)

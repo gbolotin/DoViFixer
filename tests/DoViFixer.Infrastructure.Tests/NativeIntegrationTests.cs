@@ -255,7 +255,7 @@ public sealed class NativeIntegrationTests
         var media = await probe.ProbeAsync(source, default);
         await using var lease = await files.AcquireReadLeaseAsync(media.Source, default);
         var factory = new TemporaryWorkspaceFactory(files, NullLogger<TemporaryWorkspaceFactory>.Instance);
-        await using var workspace = await factory.CreateAsync(ConversionPolicy.RequiredScratchBytes(media.Source.Length), null, default);
+        await using var workspace = await factory.CreateAsync(ConversionPolicy.ConversionScratchBytes(media.Source.Length), null, default);
         string input = workspace.File("copy.mkv");
         File.Copy(source, input);
         var copy = media with
@@ -268,7 +268,7 @@ public sealed class NativeIntegrationTests
         var service = new ConversionService(dependencies, files, factory, processor, verifier, new OutputPublisher(NullLogger<OutputPublisher>.Instance, new DoViFixer.Infrastructure.Diagnostics.WindowsFileLockInspector()), new BackupArchiveStore(), NullLogger<ConversionService>.Instance, cache);
         var analysis = MediaClassifier.Classify(copy, await probe.AnalyzeAsync(copy, AnalysisMethod.FullRpu, workspace, default));
         string converted = files.PrepareOutputPath(input, null, " - DV P8.1.mkv");
-        var result = await service.ExecuteAsync(new(Guid.NewGuid(), analysis, ConversionTarget.Profile81, converted, null, workspace.DirectoryPath, ConversionPolicy.RequiredScratchBytes(copy.Source.Length), "explicit native test", Safe: safe), null, default);
+        var result = await service.ExecuteAsync(new(Guid.NewGuid(), analysis, ConversionTarget.Profile81, converted, null, workspace.DirectoryPath, ConversionPolicy.ConversionScratchBytes(copy.Source.Length), "explicit native test", Safe: safe), null, default);
         Assert.AreEqual(OperationStatus.Completed, result.Status, result.Message);
         Assert.IsTrue(File.Exists(input));
         Assert.IsTrue(File.Exists(converted));

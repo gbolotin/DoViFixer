@@ -1825,7 +1825,7 @@ public sealed class ViewModelTests
     [TestMethod]
     public async Task ConversionDiskBudgetIncludesConfiguredSafetyMargin()
     {
-        using var runtime = new TestRuntime { AvailableSpaceBytes = 205_000_000_000 };
+        using var runtime = new TestRuntime { AvailableSpaceBytes = 167_000_000_000 };
         await runtime.UpdateAsync(settings => settings with { FreeSpaceMarginPercent = 0 }, default);
         var budget = runtime.Container.GetRequiredService<DoViFixer.Application.Conversion.ConversionDiskBudget>();
         var request = new DoViFixer.Application.Conversion.CandidateConversionRequest(@"C:\Media\Mountain.mkv", DoViFixer.Domain.Conversion.ConversionTarget.Profile81, null, null, false, false, true, false);

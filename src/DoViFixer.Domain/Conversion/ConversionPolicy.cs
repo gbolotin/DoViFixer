@@ -51,11 +51,20 @@ public static class ConversionPolicy
     }
 
     /// <summary>
-    /// Scratch space a conversion, backup or restore needs. At most three video-sized files exist at once:
-    /// the enhancement-layer backup plus an extracted track and its processed copy, or during verification
-    /// an extracted track and its cleaned base layer. Each is bounded by the source size. Track verification
-    /// stays below that peak: it holds one file's non-video tracks, together bounded by the source size,
-    /// and the per-frame timestamp lists of both files, which are far smaller than the tracks they describe.
+    /// Scratch space a backup or restore needs. At most three video-sized files exist at once:
+    /// the enhancement layer plus an extracted track and its processed copy. Each is bounded by the source size.
     /// </summary>
     public static long RequiredScratchBytes(long sourceLength) => checked(sourceLength * 3 + (2L << 30));
+
+    /// <summary>
+    /// Scratch space a conversion needs, in streaming or safe mode. At most two video-sized files exist at once,
+    /// each bounded by the source size: while the enhancement layer is backed up (the extracted track, then its
+    /// base and enhancement layers, then the base layer and its cleaned copy); during safe-mode conversion (the
+    /// extracted track and its processed copy); and during verification (an extracted track and its cleaned base
+    /// layer). Streaming conversion holds only the processed copy. The archive store removes the enhancement layer
+    /// once it is archived, so it never coexists with a later extraction. Track verification stays below that
+    /// peak: it holds one file's non-video tracks, together bounded by the source size, and the per-frame
+    /// timestamp lists of both files, which are far smaller than the tracks they describe.
+    /// </summary>
+    public static long ConversionScratchBytes(long sourceLength) => checked(sourceLength * 2 + (2L << 30));
 }
