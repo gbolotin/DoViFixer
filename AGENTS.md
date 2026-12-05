@@ -48,7 +48,7 @@ Main projects:
 ## Versioning
 
 - Every pull request bumps `VersionPrefix` in Directory.Build.props: CI releases each push to main as that version and tags it, and fails if the tag already exists. Never push tags by hand from an agent session.
-- Turn on auto-merge for every pull request right after opening it: `gh pr merge <number> --auto --merge` (merge commits, like the existing history). The repository ruleset "Auto-merge waits for CI" requires the CI `build` check on main, so GitHub merges only after CI passes. Never merge by hand or bypass the ruleset from an agent session.
+- The Auto-merge workflow (`.github/workflows/auto-merge.yml`) turns on auto-merge with a merge commit for every pull request from this repository. The repository ruleset "Auto-merge waits for CI" requires the CI `build` check on main, so GitHub merges only after CI passes. If that workflow failed, turn it on yourself: `gh pr merge <number> --auto --merge`. Never merge by hand or bypass the ruleset from an agent session.
 
 ## Native dependencies
 
