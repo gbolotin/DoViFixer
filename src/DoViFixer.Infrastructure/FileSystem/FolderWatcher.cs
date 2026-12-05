@@ -180,11 +180,11 @@ internal sealed class FolderWatcher(TimeProvider time, ILogger<FolderWatcher> lo
         {
             // Sharing read access only fails while another process has the file open for writing.
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            return new(true, stream.Length, false);
+            return new(true, stream.Length, false, info.LastWriteTimeUtc);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new(true, info.Length, true);
+            return new(true, info.Length, true, info.LastWriteTimeUtc);
         }
     }
 }

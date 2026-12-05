@@ -48,6 +48,41 @@ public sealed class ArrivalTrackerTests
     }
 
     [TestMethod]
+    public void AChangeNoticedAfterTheFileWasReportedDoesNotReportItAgain()
+    {
+        // The watcher's check can run between the writer closing the file and the change notice of that close.
+        var tracker = new ArrivalTracker(TimeSpan.FromSeconds(1));
+        var written = Start.AddSeconds(-1);
+        tracker.Notice(Movie, Start);
+        tracker.Poll(Start.AddSeconds(1), _ => new(true, 1000, true, written));
+        Assert.HasCount(1, tracker.Poll(Start.AddSeconds(3), _ => new(true, 1000, false, written)));
+
+        tracker.Notice(Movie, Start.AddSeconds(3));
+        Assert.IsEmpty(tracker.Poll(Start.AddSeconds(4), _ => new(true, 1000, false, written)));
+        Assert.IsEmpty(tracker.Poll(Start.AddSeconds(10), _ => new(true, 1000, false, written)));
+        Assert.IsTrue(tracker.IsEmpty, "The same version of the file is reported once.");
+    }
+
+    [TestMethod]
+    public void AReportedFileThatIsWrittenAgainOrReplacedIsReportedAgain()
+    {
+        var tracker = new ArrivalTracker(TimeSpan.FromSeconds(1));
+        tracker.Notice(Movie, Start);
+        tracker.Poll(Start.AddSeconds(1), _ => new(true, 1000, false, Start));
+        Assert.HasCount(1, tracker.Poll(Start.AddSeconds(2), _ => new(true, 1000, false, Start)));
+
+        tracker.Notice(Movie, Start.AddSeconds(5));
+        tracker.Poll(Start.AddSeconds(6), _ => new(true, 1000, false, Start.AddSeconds(5)));
+        Assert.HasCount(1, tracker.Poll(Start.AddSeconds(7), _ => new(true, 1000, false, Start.AddSeconds(5))), "A rewrite of the same size.");
+
+        tracker.Notice(Movie, Start.AddSeconds(10));
+        tracker.Poll(Start.AddSeconds(11), _ => new(false, 0, false));
+        tracker.Notice(Movie, Start.AddSeconds(12));
+        tracker.Poll(Start.AddSeconds(13), _ => new(true, 1000, false, Start.AddSeconds(5)));
+        Assert.HasCount(1, tracker.Poll(Start.AddSeconds(14), _ => new(true, 1000, false, Start.AddSeconds(5))), "A file moved away and back.");
+    }
+
+    [TestMethod]
     public void AFileThatGoesAwayIsForgotten()
     {
         var tracker = new ArrivalTracker(TimeSpan.FromSeconds(5));
