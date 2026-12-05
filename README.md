@@ -103,7 +103,7 @@ Native Windows .NET 10 console and WPF applications share the same Domain, Appli
 
 ## Build and run
 
-Requires the .NET 10 SDK; `global.json` pins 10.0.400. NuGet versions are centralized in `Directory.Packages.props`.
+Requires the .NET 10 SDK; `global.json` requires 10.0.404 or a later 10.0.4xx patch: earlier SDKs bundle the vulnerable Native AOT compiler (GHSA-p3jp-9v83-76w9). NuGet versions are centralized in `Directory.Packages.props`.
 
 ```powershell
 dotnet restore DoViFixer.sln
